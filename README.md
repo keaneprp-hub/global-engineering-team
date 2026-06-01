@@ -14,7 +14,7 @@ A lightweight project tracker for teams.
 | Backend API | Azure Functions (Node.js, integrated with SWA) | 1M requests / month |
 | Database | Azure Cosmos DB | 25 GB + 1000 RU/s, **always free** |
 | Auth | **Magic-link over email** (custom, JWT cookie session) | Free |
-| Email delivery | SendGrid | 100 emails/day free |
+| Email delivery | Resend | 100 emails/day free |
 | CI/CD | GitHub Actions via SWA | Free |
 
 Cost for a typical 5–20 person team: **$0/month**. No Mattel IT ticket needed.
@@ -33,7 +33,7 @@ azure-app/
 │   ├── shared/
 │   │   ├── auth.js              # JWT cookie auth, role logic
 │   │   ├── jwt.js               # HS256 sign/verify (no external dep)
-│   │   ├── email.js             # SendGrid magic-link email
+│   │   ├── email.js             # Resend magic-link email
 │   │   └── db.js                # Cosmos DB client + repository
 │   ├── auth-request/            # POST /api/auth/request — send magic link
 │   ├── auth-callback/           # GET  /api/auth/callback — verify, set JWT cookie

@@ -8,6 +8,6 @@
   },
   "dependencies": {
     "@azure/cosmos": "^4.1.1",
-    "@sendgrid/mail": "^8.1.4"
+    "resend": "^4.0.0"
   }
 }

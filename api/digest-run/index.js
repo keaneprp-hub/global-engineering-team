@@ -3,7 +3,7 @@
 // Protected by a shared secret in `X-Digest-Secret` header (or ?secret= for manual testing).
 // Scheduled by .github/workflows/digest-weekly.yml (Mondays 09:00 UTC).
 
-const sgMail = require('@sendgrid/mail');
+const { Resend } = require('resend');
 const { listUsers, listAllProjects } = require('../shared/db');
 
 function priorityRank(p) { return p === 'High' ? 3 : p === 'Medium' ? 2 : p === 'Low' ? 1 : 0; }
@@ -166,8 +166,8 @@ module.exports = async function (context, req) {
     context.res = { status: 400, body: { error: 'PM_EMAIL not configured' } };
     return;
   }
-  if (!process.env.SENDGRID_API_KEY || !process.env.EMAIL_FROM) {
-    context.res = { status: 400, body: { error: 'SendGrid not configured' } };
+  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+    context.res = { status: 400, body: { error: 'Resend not configured' } };
     return;
   }
   const baseUrl = (process.env.APP_BASE_URL || '').replace(/\/$/, '');
@@ -184,16 +184,18 @@ module.exports = async function (context, req) {
   const digest = buildDigest(users, projects, baseUrl);
 
   try {
-    sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-    await sgMail.send({
+    const resend = new Resend(process.env.RESEND_API_KEY);
+    const fromName = process.env.EMAIL_FROM_NAME || 'Global Engineering Team';
+    const { error } = await resend.emails.send({
+      from: `${fromName} <${process.env.EMAIL_FROM}>`,
       to: pmEmail,
-      from: { email: process.env.EMAIL_FROM, name: process.env.EMAIL_FROM_NAME || 'Global Engineering Team' },
       subject: digest.subject,
       html: digestHtml(digest, baseUrl),
       text: digestText(digest, baseUrl)
     });
+    if (error) throw new Error(error.message || JSON.stringify(error));
   } catch (e) {
-    context.log.error('SendGrid send failed', e && (e.response && e.response.body || e.message));
+    context.log.error('Resend send failed', e && (e.message || e));
     context.res = { status: 500, body: { error: 'Failed to send digest email' } };
     return;
   }

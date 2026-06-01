@@ -11,9 +11,9 @@
 
     "JWT_SECRET": "<generate-with: node -e \"console.log(require('crypto').randomBytes(48).toString('base64'))\">",
 
-    "SENDGRID_API_KEY": "<from-sendgrid.com>",
-    "EMAIL_FROM": "noreply@yourdomain.com",
-    "EMAIL_FROM_NAME": "TeamPulse",
+    "RESEND_API_KEY": "<from-resend.com/api-keys, starts with re_>",
+    "EMAIL_FROM": "onboarding@resend.dev",
+    "EMAIL_FROM_NAME": "Global Engineering Team",
 
     "APP_BASE_URL": "https://<your-swa>.azurestaticapps.net",
     "ALLOWED_EMAIL_DOMAIN": "mattel.com",

@@ -1,31 +1,33 @@
-// SendGrid email helper.
+// Resend email helper.
 // Env vars:
-//   SENDGRID_API_KEY — from sendgrid.com/settings/api_keys
-//   EMAIL_FROM        — sender address (must be verified in SendGrid)
-//   EMAIL_FROM_NAME   — optional display name, defaults to "Global Engineering Team"
+//   RESEND_API_KEY   — from resend.com/api-keys (starts with "re_")
+//   EMAIL_FROM       — sender address. Either onboarding@resend.dev (Resend's test sender)
+//                      or an address at a domain you verified in Resend.
+//   EMAIL_FROM_NAME  — optional display name, defaults to "Global Engineering Team"
 
-const sgMail = require('@sendgrid/mail');
+const { Resend } = require('resend');
 
 function configured() {
-  return !!process.env.SENDGRID_API_KEY && !!process.env.EMAIL_FROM;
+  return !!process.env.RESEND_API_KEY && !!process.env.EMAIL_FROM;
 }
 
 async function sendMagicLink(to, link) {
   if (!configured()) {
-    // Dev fallback — log the link instead of sending. Useful before SendGrid is set up.
+    // Dev fallback — log the link instead of sending. Useful before Resend is set up.
     console.warn('Email not configured. Magic link for', to, '→', link);
     return { devMode: true };
   }
-  sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+  const resend = new Resend(process.env.RESEND_API_KEY);
   const fromName = process.env.EMAIL_FROM_NAME || 'Global Engineering Team';
-  const msg = {
+  const fromHeader = `${fromName} <${process.env.EMAIL_FROM}>`;
+  const { error } = await resend.emails.send({
+    from: fromHeader,
     to,
-    from: { email: process.env.EMAIL_FROM, name: fromName },
     subject: 'Sign in to Global Engineering Team',
     text: `Click the link below to sign in to Global Engineering Team:\n\n${link}\n\nThis link expires in 15 minutes and can only be used once. If you didn't request it, ignore this email.`,
     html: htmlBody(link)
-  };
-  await sgMail.send(msg);
+  });
+  if (error) throw new Error(error.message || JSON.stringify(error));
   return { devMode: false };
 }
 

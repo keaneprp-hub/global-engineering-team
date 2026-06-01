@@ -7,7 +7,7 @@ This walks you from zero to a live URL in ~45 min. Everything fits in free tiers
 Sign-in uses **magic links over email** — no passwords, no Mattel IT ticket, no Okta integration required.
 
 1. User opens the app, enters their `@mattel.com` email
-2. We send a one-time sign-in link via **SendGrid**
+2. We send a one-time sign-in link via **Resend**
 3. User clicks the link in their inbox → they're signed in (JWT cookie set)
 4. The link expires after 15 minutes and only works once
 
@@ -19,7 +19,7 @@ If they don't own the email, they can't read it, so they can't sign in. That's t
 
 1. **Azure account** — sign up free at [azure.microsoft.com/free](https://azure.microsoft.com/free).
 2. **GitHub account** — [github.com/signup](https://github.com/signup).
-3. **SendGrid account** — [signup.sendgrid.com](https://signup.sendgrid.com). Free tier: 100 emails/day, no credit card.
+3. **Resend account** — [signup.sendgrid.com](https://signup.sendgrid.com). Free tier: 100 emails/day, no credit card.
 4. Optional: [Git for Windows](https://git-scm.com/download/win).
 
 ---
@@ -58,18 +58,18 @@ If they don't own the email, they can't read it, so they can't sign in. That's t
 
 ---
 
-## Step 3 — Set up SendGrid (for sending sign-in emails)
+## Step 3 — Set up Resend (for sending sign-in emails)
 
-1. Sign up at [sendgrid.com](https://sendgrid.com) (free, no credit card).
-2. Verify your sender identity:
-   - **Easy path: Single Sender Verification** — left sidebar → **Settings → Sender Authentication → Verify a Single Sender**. Enter your name + a from-address you control (e.g. your personal email or `noreply@yourdomain.com`). They'll email you a verification link.
+1. Sign up at [resend.com](https://resend.com) — click **Sign Up** (top right). Free, no credit card.
+2. Verify your email when the welcome message arrives.
 3. Get an API key:
-   - Left sidebar → **Settings → API Keys → Create API Key**
-   - Name: `teampulse`
-   - **Full Access** (or **Restricted Access → Mail Send**)
-   - **Copy the key now** — it's only shown once.
+   - Left sidebar → **API Keys** → **Create API Key**
+   - Name: `global-engineering-team`
+   - Permission: **Full access**
+   - Click **Create** and **copy the key now** — it starts with `re_` and is only shown once.
+4. **Sender address:** use `onboarding@resend.dev` for now. It's Resend's free test sender that works immediately — no domain to verify. Emails will appear as from `Global Engineering Team <onboarding@resend.dev>` which is fine for internal team use.
 
-> If you have a Mattel-owned domain like `teampulse.mattel.com`, the "Domain Authentication" option is cleaner long-term (better deliverability). For initial setup, single-sender works fine.
+> Later, for a polished branded sender (e.g. `noreply@geteam.mattel.com`), open Resend → **Domains** → **Add Domain** and follow their DNS-record instructions. Requires DNS access for that domain (Mattel IT, or a personal domain registrar). Not needed for first deploy.
 
 ---
 
@@ -101,8 +101,8 @@ In the SWA resource → **Configuration** → **Application settings** → **+ A
 | `COSMOS_KEY` | primary key from Step 2 |
 | `COSMOS_DB` | `teampulse` |
 | `JWT_SECRET` | a long random string — generate with: `node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"` |
-| `SENDGRID_API_KEY` | from Step 3 |
-| `EMAIL_FROM` | the sender address you verified in SendGrid |
+| `RESEND_API_KEY` | from Step 3 (starts with `re_`) |
+| `EMAIL_FROM` | `onboarding@resend.dev` (or your verified domain sender) |
 | `EMAIL_FROM_NAME` | `Global Engineering Team` *(optional)* |
 | `APP_BASE_URL` | your SWA URL from Step 4 (no trailing slash, e.g. `https://thankful-pebble-123abc.5.azurestaticapps.net`) |
 | `ALLOWED_EMAIL_DOMAIN` | `mattel.com` |
@@ -183,10 +183,10 @@ Existing user records (keyed by email) keep working.
 ## Troubleshooting
 
 **Sign-in email never arrives.**
-1. Check SendGrid → **Activity Feed** for delivery status (delivered / blocked / bounced).
+1. Check Resend → **Activity Feed** for delivery status (delivered / blocked / bounced).
 2. Make sure `EMAIL_FROM` matches your verified sender exactly.
 3. Check spam / junk folder.
-4. If you get nothing in Activity Feed, the API call to SendGrid failed — check **SWA → Log stream** for errors.
+4. If you get nothing in Activity Feed, the API call to Resend failed — check **SWA → Log stream** for errors.
 
 **"That sign-in link expired" right after clicking.**
 The link is valid for 15 minutes. If you wait longer, request a new one.

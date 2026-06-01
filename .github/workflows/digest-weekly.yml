@@ -1,0 +1,35 @@
+name: Weekly digest email
+
+# Sends the team weekly digest to the PM every Monday at 09:00 UTC.
+# Adjust the cron expression if you want a different day/time.
+# (UTC reference: https://crontab.guru/#0_9_*_*_1)
+#
+# Required GitHub repo secrets:
+#   APP_BASE_URL   — your SWA URL, e.g. https://thankful-pebble-123.5.azurestaticapps.net
+#   DIGEST_SECRET  — random string, must match the DIGEST_SECRET env var on the SWA
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: POST to /api/digest/run
+        env:
+          APP_BASE_URL: ${{ secrets.APP_BASE_URL }}
+          DIGEST_SECRET: ${{ secrets.DIGEST_SECRET }}
+        run: |
+          if [ -z "$APP_BASE_URL" ] || [ -z "$DIGEST_SECRET" ]; then
+            echo "Missing APP_BASE_URL or DIGEST_SECRET secret"
+            exit 1
+          fi
+          code=$(curl -sS -o /tmp/body -w "%{http_code}" -X POST \
+            -H "X-Digest-Secret: $DIGEST_SECRET" \
+            "$APP_BASE_URL/api/digest/run")
+          echo "HTTP $code"
+          cat /tmp/body
+          echo
+          [ "$code" = "200" ]

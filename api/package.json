@@ -1,0 +1,13 @@
+{
+  "name": "teampulse-api",
+  "version": "1.0.0",
+  "description": "TeamPulse backend — Azure Functions for Mattel Internal",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@azure/cosmos": "^4.1.1",
+    "@sendgrid/mail": "^8.1.4"
+  }
+}

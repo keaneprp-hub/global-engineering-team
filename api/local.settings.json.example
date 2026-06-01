@@ -1,0 +1,24 @@
+{
+  "_comment": "Copy to local.settings.json (gitignored) for local dev. In Azure, set these on the Static Web App resource → Configuration → Application settings.",
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "",
+
+    "COSMOS_ENDPOINT": "https://<your-cosmos-account>.documents.azure.com:443/",
+    "COSMOS_KEY": "<your-primary-key>",
+    "COSMOS_DB": "teampulse",
+
+    "JWT_SECRET": "<generate-with: node -e \"console.log(require('crypto').randomBytes(48).toString('base64'))\">",
+
+    "SENDGRID_API_KEY": "<from-sendgrid.com>",
+    "EMAIL_FROM": "noreply@yourdomain.com",
+    "EMAIL_FROM_NAME": "TeamPulse",
+
+    "APP_BASE_URL": "https://<your-swa>.azurestaticapps.net",
+    "ALLOWED_EMAIL_DOMAIN": "mattel.com",
+    "PM_EMAIL": "your.email@mattel.com",
+
+    "DIGEST_SECRET": "<generate-another-random-string-for-the-weekly-digest-endpoint>"
+  }
+}
